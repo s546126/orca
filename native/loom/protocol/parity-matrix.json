@@ -1,0 +1,94 @@
+{
+  "rows": [
+    {
+      "id": "window-frame",
+      "module": "窗口与标题栏",
+      "status": "layout-parity",
+      "detail": "36pt 标题栏、红绿灯 x=16 y=12、左侧 80pt 让位、hidden titlebar + fullSizeContentView。材质 off / blur(under-window) / translucent 与 Electron 的 windowMaterial 同名。像素尚未在 macOS 上截图比对。"
+    },
+    {
+      "id": "app-rail",
+      "module": "左侧导航轨",
+      "status": "approximate",
+      "detail": "宽 40pt，默认关闭（experimentalAppRail）。六个目的地只有图标按钮，Tasks / Automations / Artifacts / Skills / Plugins / Mobile 页面没有移植。"
+    },
+    {
+      "id": "sidebar",
+      "module": "项目与工作树列表",
+      "status": "approximate",
+      "detail": "默认 280，夹紧 220–500，按项目分组、搜索、选中、状态点。没有看板、拖拽排序、创建向导、睡眠工作树和弹出窗口标记。"
+    },
+    {
+      "id": "agents",
+      "module": "多 Agent 并行列表",
+      "status": "approximate",
+      "detail": "工作树下的 Agent 行使用 live / unverifiable / exited。没有订阅执行主机上的 agent status store，也没有中断、提问和未读折叠。"
+    },
+    {
+      "id": "session",
+      "module": "会话与消息流",
+      "status": "approximate",
+      "detail": "日期分隔、左右气泡、引用、composer、发送清空草稿。标签条只画前 12 个。没有 Markdown、工具卡片、流式增量、多会话分页和草稿持久化。"
+    },
+    {
+      "id": "terminal",
+      "module": "终端与命令输出",
+      "status": "blocked",
+      "detail": "底部文本回放、输入框和 pty:write 帧。没有 xterm、真色、滚动缓冲、分屏和 ConPTY。高度默认 180 是本壳的参数，不是 Electron 的持久化分割值。"
+    },
+    {
+      "id": "diff",
+      "module": "Diff 与文件预览",
+      "status": "approximate",
+      "detail": "右侧栏文件列表和增删行着色。没有 Pierre diffs、编辑、保存、符号跳转和真正的文件树。"
+    },
+    {
+      "id": "settings-theme",
+      "module": "设置与主题",
+      "status": "approximate",
+      "detail": "亮暗色板按 main.css 的 background、sidebar、worktree-sidebar、foreground、muted 对齐到 Loom 色标。设置页只有外观、材质和桥接状态，并且只画前 12 行，不是完整设置树。"
+    },
+    {
+      "id": "shortcuts",
+      "module": "快捷键",
+      "status": "layout-parity",
+      "detail": "Cmd+B / Cmd+L / Cmd+T / Cmd+, / Cmd+N / Cmd+W / Cmd+K / Cmd+P / Cmd+Alt+A 与 definitions-core 的 Darwin 默认一致。其余上百条动作、用户覆盖和终端优先策略没有搬过来。文档内的 on key 只处理这组壳层动作。"
+    },
+    {
+      "id": "ipc-daemon",
+      "module": "IPC 与 daemon 桥",
+      "status": "blocked",
+      "detail": "JSON 行帧和通道目录已定。src/main 故意不注册这些帧，所以在接上桌面桥之前，pty、git、fs、会话读取都不会打到正在运行的 Electron。"
+    },
+    {
+      "id": "browser",
+      "module": "内置浏览器",
+      "status": "blocked",
+      "detail": "标签可以显示为 browser，内容区说明需要 WKWebView。没有扩展、密码、抓取元素和访客预加载。"
+    },
+    {
+      "id": "notifications-deeplink",
+      "module": "通知与深链",
+      "status": "blocked",
+      "detail": "没有 orca:// 注册、没有通知中心、没有文件打开对接。"
+    },
+    {
+      "id": "ssh-wsl",
+      "module": "SSH、WSL 与远程执行",
+      "status": "blocked",
+      "detail": "帧可以带 executionHostId。本进程不连接 SSH 或 WSL，也不把失联当成进程退出。"
+    },
+    {
+      "id": "plugins",
+      "module": "插件与扩展页",
+      "status": "blocked",
+      "detail": "Electron 的 webview、扩展进程和插件 iframe 没有 Loom 对应物。"
+    },
+    {
+      "id": "storage",
+      "module": "本地配置存储",
+      "status": "approximate",
+      "detail": "离线演示读一份快照 JSON。没有 profile Store、IndexedDB 或 keybinding 覆盖文件。"
+    }
+  ]
+}

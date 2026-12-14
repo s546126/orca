@@ -1,0 +1,71 @@
+{
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "state": {
+    "themeDark": true,
+    "windowWidth": 1280,
+    "windowHeight": 800,
+    "appRailWidth": 0,
+    "sidebarOpen": true,
+    "sidebarWidth": 280,
+    "rightOpen": true,
+    "rightWidth": 280,
+    "statusBar": true,
+    "terminalOpen": true,
+    "terminalHeight": 180,
+    "settingsOpen": false,
+    "query": "",
+    "draft": "",
+    "terminalDraft": "",
+    "activeProjectId": "proj-orca",
+    "activeWorktreeId": "wt-loom",
+    "activeTabId": "tab-chat",
+    "activeDiffId": "file-shell",
+    "rightTab": "diff",
+    "bridgeStatus": "offline",
+    "projects": [
+      { "id": "proj-orca", "name": "Orca", "path": "/Users/me/orca" },
+      { "id": "proj-notes", "name": "Notes", "path": "/Users/me/notes" }
+    ],
+    "worktrees": [
+      { "id": "wt-main", "projectId": "proj-orca", "name": "main", "branch": "main", "status": "live", "agentCount": 1 },
+      { "id": "wt-loom", "projectId": "proj-orca", "name": "loom-desktop", "branch": "cursor/orca-electron-loom", "status": "live", "agentCount": 2 },
+      { "id": "wt-fix", "projectId": "proj-orca", "name": "editor-fix", "branch": "fix/markdown-listing", "status": "unverifiable", "agentCount": 1 },
+      { "id": "wt-notes", "projectId": "proj-notes", "name": "notes", "branch": "main", "status": "exited", "agentCount": 0 }
+    ],
+    "agents": [
+      { "id": "ag-claude", "worktreeId": "wt-loom", "name": "Claude", "provider": "claude", "status": "live" },
+      { "id": "ag-codex", "worktreeId": "wt-loom", "name": "Codex", "provider": "codex", "status": "live" },
+      { "id": "ag-cursor", "worktreeId": "wt-fix", "name": "Cursor", "provider": "cursor", "status": "unverifiable" }
+    ],
+    "messages": [
+      { "id": "m1", "role": "assistant", "author": "Claude", "text": "The listing failure is the IPC wrapper, not the file.", "day": "Today", "quote": "" },
+      { "id": "m2", "role": "user", "author": "You", "text": "Show the reason in the editor.", "day": "Today", "quote": "" },
+      { "id": "m3", "role": "assistant", "author": "Claude", "text": "The pane now prints the raw reason.", "day": "Today", "quote": "Show the reason in the editor." }
+    ],
+    "tabs": [
+      { "id": "tab-chat", "title": "Chat", "kind": "chat", "selected": true },
+      { "id": "tab-term", "title": "Terminal", "kind": "terminal", "selected": false },
+      { "id": "tab-diff", "title": "Diff", "kind": "diff", "selected": false }
+    ],
+    "terminalLines": [
+      { "id": "t1", "text": "$ pnpm tc" },
+      { "id": "t2", "text": "Typecheck passed" }
+    ],
+    "diffFiles": [
+      { "id": "file-shell", "path": "native/loom/Documents/shell.loom", "additions": 42, "deletions": 0 },
+      { "id": "file-report", "path": "docs/loom-parity-report.md", "additions": 80, "deletions": 0 }
+    ],
+    "diffLines": [
+      { "id": "d1", "fileId": "file-shell", "text": "title \"Orca\"", "kind": "add" },
+      { "id": "d2", "fileId": "file-shell", "text": "state sidebarWidth = 280", "kind": "add" },
+      { "id": "d3", "fileId": "file-shell", "text": "VStack(spacing: 0) {", "kind": "ctx" }
+    ],
+    "settingsRows": [
+      { "id": "appearance", "title": "Appearance", "value": "Dark" },
+      { "id": "material", "title": "Window material", "value": "off" },
+      { "id": "bridge", "title": "Desktop bridge", "value": "offline" }
+    ]
+  }
+}
