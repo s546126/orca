@@ -1,0 +1,144 @@
+{
+  "cases": [
+    {
+      "name": "desktop-default",
+      "input": {
+        "width": 1280,
+        "height": 800,
+        "appRailWidth": 0,
+        "sidebarOpen": true,
+        "sidebarWidth": 280,
+        "rightOpen": true,
+        "rightWidth": 280,
+        "statusBar": true,
+        "terminalOpen": true,
+        "terminalHeight": 180
+      },
+      "frames": {
+        "titlebar": { "x": 0, "y": 0, "width": 1280, "height": 36 },
+        "rail": { "x": 0, "y": 36, "width": 0, "height": 740 },
+        "sidebar": { "x": 0, "y": 36, "width": 280, "height": 740 },
+        "main": { "x": 280, "y": 36, "width": 720, "height": 740 },
+        "card": { "x": 286, "y": 42, "width": 708, "height": 728 },
+        "tabStrip": { "x": 286, "y": 42, "width": 708, "height": 32 },
+        "transcript": { "x": 286, "y": 74, "width": 708, "height": 464 },
+        "composer": { "x": 286, "y": 538, "width": 708, "height": 52 },
+        "terminal": { "x": 286, "y": 590, "width": 708, "height": 180 },
+        "rightSidebar": { "x": 1000, "y": 36, "width": 280, "height": 740 },
+        "statusBar": { "x": 0, "y": 776, "width": 1280, "height": 24 }
+      }
+    },
+    {
+      "name": "app-rail",
+      "input": {
+        "width": 1280,
+        "height": 800,
+        "appRailWidth": 40,
+        "sidebarOpen": true,
+        "sidebarWidth": 280,
+        "rightOpen": true,
+        "rightWidth": 280,
+        "statusBar": true,
+        "terminalOpen": true,
+        "terminalHeight": 180
+      },
+      "frames": {
+        "titlebar": { "x": 0, "y": 0, "width": 1280, "height": 36 },
+        "rail": { "x": 0, "y": 36, "width": 40, "height": 740 },
+        "sidebar": { "x": 40, "y": 36, "width": 280, "height": 740 },
+        "main": { "x": 320, "y": 36, "width": 680, "height": 740 },
+        "card": { "x": 326, "y": 42, "width": 668, "height": 728 },
+        "tabStrip": { "x": 326, "y": 42, "width": 668, "height": 32 },
+        "transcript": { "x": 326, "y": 74, "width": 668, "height": 464 },
+        "composer": { "x": 326, "y": 538, "width": 668, "height": 52 },
+        "terminal": { "x": 326, "y": 590, "width": 668, "height": 180 },
+        "rightSidebar": { "x": 1000, "y": 36, "width": 280, "height": 740 },
+        "statusBar": { "x": 0, "y": 776, "width": 1280, "height": 24 }
+      }
+    },
+    {
+      "name": "sidebar-closed",
+      "input": {
+        "width": 1280,
+        "height": 800,
+        "appRailWidth": 0,
+        "sidebarOpen": false,
+        "sidebarWidth": 280,
+        "rightOpen": true,
+        "rightWidth": 280,
+        "statusBar": true,
+        "terminalOpen": true,
+        "terminalHeight": 180
+      },
+      "frames": {
+        "titlebar": { "x": 0, "y": 0, "width": 1280, "height": 36 },
+        "rail": { "x": 0, "y": 36, "width": 0, "height": 740 },
+        "sidebar": { "x": 0, "y": 36, "width": 0, "height": 740 },
+        "main": { "x": 0, "y": 36, "width": 1000, "height": 740 },
+        "card": { "x": 6, "y": 42, "width": 988, "height": 728 },
+        "tabStrip": { "x": 6, "y": 42, "width": 988, "height": 32 },
+        "transcript": { "x": 6, "y": 74, "width": 988, "height": 464 },
+        "composer": { "x": 6, "y": 538, "width": 988, "height": 52 },
+        "terminal": { "x": 6, "y": 590, "width": 988, "height": 180 },
+        "rightSidebar": { "x": 1000, "y": 36, "width": 280, "height": 740 },
+        "statusBar": { "x": 0, "y": 776, "width": 1280, "height": 24 }
+      }
+    },
+    {
+      "name": "narrow-right-collapses",
+      "input": {
+        "width": 600,
+        "height": 800,
+        "appRailWidth": 0,
+        "sidebarOpen": true,
+        "sidebarWidth": 280,
+        "rightOpen": true,
+        "rightWidth": 280,
+        "statusBar": true,
+        "terminalOpen": true,
+        "terminalHeight": 180
+      },
+      "frames": {
+        "titlebar": { "x": 0, "y": 0, "width": 600, "height": 36 },
+        "rail": { "x": 0, "y": 36, "width": 0, "height": 740 },
+        "sidebar": { "x": 0, "y": 36, "width": 280, "height": 740 },
+        "main": { "x": 280, "y": 36, "width": 320, "height": 740 },
+        "card": { "x": 286, "y": 42, "width": 308, "height": 728 },
+        "tabStrip": { "x": 286, "y": 42, "width": 308, "height": 32 },
+        "transcript": { "x": 286, "y": 74, "width": 308, "height": 464 },
+        "composer": { "x": 286, "y": 538, "width": 308, "height": 52 },
+        "terminal": { "x": 286, "y": 590, "width": 308, "height": 180 },
+        "rightSidebar": { "x": 600, "y": 36, "width": 0, "height": 740 },
+        "statusBar": { "x": 0, "y": 776, "width": 600, "height": 24 }
+      }
+    },
+    {
+      "name": "terminal-closed",
+      "input": {
+        "width": 1280,
+        "height": 800,
+        "appRailWidth": 0,
+        "sidebarOpen": true,
+        "sidebarWidth": 280,
+        "rightOpen": true,
+        "rightWidth": 280,
+        "statusBar": true,
+        "terminalOpen": false,
+        "terminalHeight": 180
+      },
+      "frames": {
+        "titlebar": { "x": 0, "y": 0, "width": 1280, "height": 36 },
+        "rail": { "x": 0, "y": 36, "width": 0, "height": 740 },
+        "sidebar": { "x": 0, "y": 36, "width": 280, "height": 740 },
+        "main": { "x": 280, "y": 36, "width": 720, "height": 740 },
+        "card": { "x": 286, "y": 42, "width": 708, "height": 728 },
+        "tabStrip": { "x": 286, "y": 42, "width": 708, "height": 32 },
+        "transcript": { "x": 286, "y": 74, "width": 708, "height": 644 },
+        "composer": { "x": 286, "y": 718, "width": 708, "height": 52 },
+        "terminal": { "x": 286, "y": 770, "width": 708, "height": 0 },
+        "rightSidebar": { "x": 1000, "y": 36, "width": 280, "height": 740 },
+        "statusBar": { "x": 0, "y": 776, "width": 1280, "height": 24 }
+      }
+    }
+  ]
+}

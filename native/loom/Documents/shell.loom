@@ -1,0 +1,355 @@
+title "Orca"
+
+state themeDark = true
+state windowWidth = 1280
+state windowHeight = 800
+state appRailWidth = 0
+state sidebarOpen = true
+state sidebarWidth = 280
+state rightOpen = true
+state rightWidth = 280
+state statusBar = true
+state terminalOpen = true
+state terminalHeight = 180
+state settingsOpen = false
+state query = ""
+state draft = ""
+state terminalDraft = ""
+state activeProjectId = ""
+state activeWorktreeId = ""
+state activeTabId = ""
+state activeDiffId = ""
+state rightTab = "diff"
+state bridgeStatus = "offline"
+state projects = []
+state worktrees = []
+state agents = []
+state messages = []
+state tabs = []
+state terminalLines = []
+state diffFiles = []
+state diffLines = []
+state settingsRows = []
+
+func matchesQuery(name, branch) = query == "" || contains(name, query) || contains(branch, query)
+func activeKind() = first(filter(tabs, t => t.id == activeTabId)).kind
+func worktreeName() = first(filter(worktrees, w => w.id == activeWorktreeId)).name
+
+func toggleSidebar() {
+    sidebarOpen = !sidebarOpen
+    emit("sidebarOpen", sidebarOpen)
+}
+
+func toggleRight() {
+    rightOpen = !rightOpen
+    emit("rightOpen", rightOpen)
+}
+
+func toggleTerminal() {
+    terminalOpen = !terminalOpen
+    emit("terminalOpen", terminalOpen)
+}
+
+func openSettings() {
+    settingsOpen = true
+    emit("settingsOpen", true)
+}
+
+func closeSettings() {
+    settingsOpen = false
+    emit("settingsOpen", false)
+}
+
+func toggleTheme() {
+    themeDark = !themeDark
+    emit("themeDark", themeDark)
+}
+
+func selectWorktree(id) {
+    activeWorktreeId = id
+    emit("selectWorktree", id)
+}
+
+func selectTab(id) {
+    activeTabId = id
+    emit("selectTab", id)
+    if first(filter(tabs, t => t.id == id)).kind == "diff" {
+        rightTab = "diff"
+        rightOpen = true
+        emit("rightOpen", true)
+    }
+}
+
+func selectDiff(id) {
+    activeDiffId = id
+    rightTab = "diff"
+    emit("selectDiff", id)
+}
+
+func sendDraft() {
+    let text = trim(draft)
+    if text == "" { return }
+    draft = ""
+    emit("send", text)
+}
+
+func submitTerminal() {
+    let text = trim(terminalDraft)
+    if text == "" { return }
+    terminalDraft = ""
+    emit("ptyInput", text)
+}
+
+on received(message) {
+    messages.append(message)
+}
+
+on key(name, modifiers) {
+    if name == "escape" && settingsOpen { closeSettings() }
+    else if name == "b" && contains(modifiers, "cmd") { toggleSidebar() }
+    else if name == "l" && contains(modifiers, "cmd") { toggleRight() }
+    else if name == "t" && contains(modifiers, "cmd") { toggleTerminal() }
+    else if (name == "comma" || name == ",") && contains(modifiers, "cmd") { openSettings() }
+    else if name == "n" && contains(modifiers, "cmd") { emit("createWorktree") }
+    else if name == "w" && contains(modifiers, "cmd") { emit("closeTab") }
+}
+
+component StatusDot(status) {
+    Circle().fill(status == "live" ? .green : (status == "unverifiable" ? .orange : .secondary)).frame(width: 8, height: 8)
+}
+
+component WorktreeRow(id, name, branch, status, agentCount, selected) {
+    HStack(spacing: 8) {
+        StatusDot(status)
+        VStack(spacing: 2, alignment: .leading) {
+            Text(name).font(.body).lineLimit(1).color(.text)
+            Text(branch).font(.caption).lineLimit(1).color(.secondary)
+        }.grow()
+        Text(str(agentCount)).font(.caption).color(.secondary)
+    }.padding(h: 10, v: 6).fillWidth().background(selected ? .surface : .clear).cornerRadius(8)
+        .onTap { selectWorktree(id) }.accessibilityLabel(name).id("wt-\(id)")
+}
+
+component AgentLine(id, name, provider, status) {
+    HStack(spacing: 8) {
+        Spacer().frame(width: 18, height: 1)
+        StatusDot(status)
+        Text(name).font(.caption).color(.text)
+        Text(provider).font(.caption).color(.secondary)
+        Spacer()
+    }.padding(h: 10, v: 2).fillWidth().id("agent-\(id)")
+}
+
+component Titlebar() {
+    HStack(spacing: 8) {
+        Spacer().frame(width: 80, height: 1)
+        Button { Image("sidebar.left").frame(width: 14, height: 14) }.onTap { toggleSidebar() }
+            .accessibilityLabel("Toggle Sidebar").frame(width: 28, height: 28).id("toggle-sidebar")
+        Text("Orca").font(.headline).color(.text)
+        Text(worktreeName()).font(.caption).lineLimit(1).color(.secondary).id("title-worktree")
+        Spacer()
+        Button { Image("terminal").frame(width: 14, height: 14) }.onTap { toggleTerminal() }
+            .accessibilityLabel("Toggle Terminal").frame(width: 28, height: 28).id("toggle-terminal")
+        Button { Image("sidebar.right").frame(width: 14, height: 14) }.onTap { toggleRight() }
+            .accessibilityLabel("Toggle Right Sidebar").frame(width: 28, height: 28).id("toggle-right")
+        Button { Image("gearshape").frame(width: 14, height: 14) }.onTap { openSettings() }
+            .accessibilityLabel("Open Settings").frame(width: 28, height: 28).id("open-settings")
+    }.padding(h: 8).frame(height: 36).fillWidth().id("titlebar")
+}
+
+component Rail() {
+    VStack(spacing: 8) {
+        Button { Image("square.grid.2x2").frame(width: 16, height: 16) }.onTap { emit("rail", "tasks") }.accessibilityLabel("Tasks").id("rail-tasks")
+        Button { Image("clock").frame(width: 16, height: 16) }.onTap { emit("rail", "automations") }.accessibilityLabel("Automations").id("rail-automations")
+        Button { Image("doc.text").frame(width: 16, height: 16) }.onTap { emit("rail", "artifacts") }.accessibilityLabel("Artifacts").id("rail-artifacts")
+        Button { Image("book").frame(width: 16, height: 16) }.onTap { emit("rail", "skills") }.accessibilityLabel("Skills").id("rail-skills")
+        Button { Image("puzzlepiece").frame(width: 16, height: 16) }.onTap { emit("rail", "plugins") }.accessibilityLabel("Plugins").id("rail-plugins")
+        Button { Image("iphone").frame(width: 16, height: 16) }.onTap { emit("rail", "mobile") }.accessibilityLabel("Mobile").id("rail-mobile")
+        Spacer()
+    }.padding(v: 8).frame(width: 40).fillHeight().background(.groupedBackground).id("app-rail")
+}
+
+component SidebarColumn() {
+    VStack(spacing: 0) {
+        HStack(spacing: 8) {
+            Text("Projects").font(.caption).bold().color(.secondary).grow()
+            Button { Image("plus").frame(width: 12, height: 12) }.onTap { emit("createWorktree") }
+                .accessibilityLabel("New worktree").frame(width: 28, height: 28).id("new-worktree")
+        }.padding(h: 10, v: 8)
+        TextField("Filter worktrees", text: $query).padding(h: 10).id("worktree-filter")
+        ScrollView {
+            List(spacing: 2) {
+                for project in projects key project.id {
+                    Text(project.name).font(.caption).bold().color(.secondary).padding(h: 10, top: 12, bottom: 4).id("project-\(project.id)")
+                    for wt in worktrees key wt.id {
+                        if wt.projectId == project.id && matchesQuery(wt.name, wt.branch) {
+                            WorktreeRow(id: wt.id, name: wt.name, branch: wt.branch, status: wt.status, agentCount: wt.agentCount, selected: wt.id == activeWorktreeId)
+                            for agent in agents key agent.id {
+                                if agent.worktreeId == wt.id {
+                                    AgentLine(id: agent.id, name: agent.name, provider: agent.provider, status: agent.status)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }.grow().id("worktree-list")
+    }.fillHeight().background(.groupedBackground)
+}
+
+component ChatColumn() {
+    VStack(spacing: 0) {
+        ScrollView(anchor: .bottom) {
+            List(spacing: 0) {
+                for m, i in messages key m.id {
+                    let newDay = i == 0 || m.day != messages[i - 1].day
+                    VStack(spacing: 4) {
+                        if newDay {
+                            Text(m.day).font(.caption).color(.secondary).padding(h: 8, v: 4).id("day-\(m.id)")
+                        }
+                        HStack(spacing: 8, alignment: .bottom) {
+                            if m.role == "user" { Spacer() }
+                            VStack(spacing: 4, alignment: .leading) {
+                                Text(m.author).font(.caption).color(.secondary)
+                                if m.quote != "" {
+                                    Text(m.quote).font(.caption).lineLimit(1).color(.secondary).id("quote-\(m.id)")
+                                }
+                                Text(m.text).color(.text)
+                            }.padding(h: 12, v: 8).frame(maxWidth: 560).background(m.role == "user" ? .surface : .card).cornerRadius(12)
+                            if m.role != "user" { Spacer() }
+                        }.fillWidth()
+                    }.padding(h: 12, v: 4).fillWidth().id("m-\(m.id)")
+                }
+            }
+        }.grow().id("thread")
+        HStack(spacing: 8, alignment: .bottom) {
+            TextField("Message", text: $draft).lineLimit(5).onTap { sendDraft() }.grow().id("composer")
+            Button { Image("arrow.up").frame(width: 14, height: 14) }.onTap { sendDraft() }
+                .disabled(trim(draft) == "").accessibilityLabel("Send").frame(width: 32, height: 32).background(.accent).cornerRadius(16).id("send")
+        }.padding(10).background(.card)
+    }.background(.background)
+}
+
+component TerminalPane() {
+    VStack(spacing: 0) {
+        Rect().fill(.separator).frame(height: 4).fillWidth().onDrag {
+            if ended { emit("terminalHeight", terminalHeight) }
+            else { terminalHeight = clamp(terminalHeight - dy, 80, 400) }
+        }.id("terminal-splitter")
+        ScrollView(anchor: .bottom) {
+            List(spacing: 0) {
+                for line in terminalLines key line.id {
+                    Text(line.text).font(.caption).color(.text).fillWidth().id("term-\(line.id)")
+                }
+            }
+        }.grow().background(.background).id("terminal-log")
+        HStack(spacing: 8) {
+            TextField("Shell", text: $terminalDraft).onTap { submitTerminal() }.grow().id("terminal-input")
+            Button("Run") { submitTerminal() }.disabled(trim(terminalDraft) == "").id("terminal-send")
+        }.padding(8).background(.card)
+    }.id("terminal-pane")
+}
+
+component DiffPane() {
+    VStack(spacing: 0) {
+        HStack(spacing: 8) {
+            Button("Diff") { rightTab = "diff"; emit("rightTab", "diff") }.id("right-tab-diff")
+            Button("Files") { rightTab = "files"; emit("rightTab", "files") }.id("right-tab-files")
+            Spacer()
+        }.padding(8)
+        ScrollView {
+            List(spacing: 2) {
+                for file in diffFiles key file.id {
+                    HStack(spacing: 8) {
+                        Text(file.path).font(.caption).lineLimit(1).color(.text).grow()
+                        Text("+\(file.additions)").font(.caption).color(.green)
+                        Text("-\(file.deletions)").font(.caption).color(.red)
+                    }.padding(h: 8, v: 6).fillWidth().background(file.id == activeDiffId ? .surface : .clear).cornerRadius(6)
+                        .onTap { selectDiff(file.id) }.id("diff-\(file.id)")
+                }
+            }
+        }.frame(height: rightTab == "files" ? 400 : 160)
+        if rightTab == "diff" {
+            ScrollView {
+                List(spacing: 0) {
+                    for line in diffLines key line.id {
+                        if line.fileId == activeDiffId {
+                            Text(line.text).font(.caption).color(line.kind == "add" ? .green : (line.kind == "del" ? .red : .secondary))
+                                .fillWidth().padding(h: 8, v: 2).id("diff-line-\(line.id)")
+                        }
+                    }
+                }
+            }.grow()
+        }
+    }.fillHeight().background(.groupedBackground).id("diff-pane")
+}
+
+component CenterCard() {
+    VStack(spacing: 0) {
+        HStack(spacing: 0) {
+            for tab in slice(tabs, 0, 12) key tab.id {
+                Button { Text(tab.title).font(.caption).color(tab.id == activeTabId ? .text : .secondary) }
+                    .onTap { selectTab(tab.id) }.padding(h: 12, v: 6)
+                    .background(tab.id == activeTabId ? .surface : .clear).id("tab-\(tab.id)")
+            }
+            Spacer()
+        }.frame(height: 32).fillWidth().id("tab-strip")
+        if activeKind() == "browser" {
+            VStack(spacing: 8) {
+                Text("This tab needs a WKWebView bridge.").color(.secondary).id("browser-gap")
+                Spacer()
+            }.padding(16).grow()
+        } else if activeKind() == "diff" {
+            VStack(spacing: 8) {
+                Text("The diff is in the right sidebar.").color(.secondary)
+                Spacer()
+            }.padding(16).grow()
+        } else {
+            ChatColumn().grow()
+        }
+        if terminalOpen {
+            TerminalPane().frame(height: terminalHeight)
+        }
+    }.background(.background).cornerRadius(8).id("workspace-card")
+}
+
+component SettingsSheet() {
+    ZStack {
+        Rect().fill(.overlay).fillWidth().fillHeight().onTap { closeSettings() }
+        VStack(spacing: 12, alignment: .leading) {
+            Text("Settings").font(.title).color(.text)
+            Button(themeDark ? "Appearance: Dark" : "Appearance: Light") { toggleTheme() }.id("theme-toggle")
+            Text("Window material stays on the native window.").font(.caption).color(.secondary)
+            Text("Bridge: \(bridgeStatus)").color(.text).id("settings-bridge")
+            for row in slice(settingsRows, 0, 12) key row.id {
+                HStack {
+                    Text(row.title).color(.text).grow()
+                    Text(row.value).color(.secondary)
+                }.id("setting-\(row.id)")
+            }
+            Button("Close") { closeSettings() }.id("settings-close")
+            Spacer()
+        }.padding(20).frame(width: 420, height: 360).background(.card).cornerRadius(12)
+    }.fillWidth().fillHeight().aboveNatives().id("settings-sheet")
+}
+
+ZStack {
+    VStack(spacing: 0) {
+        Titlebar()
+        HStack(spacing: 0) {
+            if appRailWidth >= 40 { Rail() }
+            if sidebarOpen { SidebarColumn().frame(width: sidebarWidth).fillHeight() }
+            CenterCard().padding(6).grow()
+            if rightOpen { DiffPane().frame(width: rightWidth).fillHeight() }
+        }.grow()
+        if statusBar {
+            HStack(spacing: 12) {
+                StatusDot(bridgeStatus == "live" ? "live" : (bridgeStatus == "unverifiable" ? "unverifiable" : "exited"))
+                Text(bridgeStatus).font(.caption).color(.secondary).id("bridge-label")
+                Spacer()
+                Text(worktreeName()).font(.caption).color(.secondary)
+            }.padding(h: 12).frame(height: 24).fillWidth().background(.groupedBackground).id("status-bar")
+        }
+    }.fillWidth().fillHeight().background(.groupedBackground)
+    if settingsOpen { SettingsSheet() }
+}.id("shell")

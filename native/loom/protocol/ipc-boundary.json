@@ -1,0 +1,82 @@
+{
+  "note": "Channel strings are the Electron IPC names already registered by src/preload. The Loom host does not register handlers in src/main. A desktop bridge process would forward DaemonFrame commands onto these names.",
+  "groups": [
+    {
+      "id": "window",
+      "binding": "electron",
+      "preload": "src/preload/api/window-ui/ui-bridge.ts",
+      "channels": ["ui:openInMainWindow", "ui:consumePendingOpenSettings"],
+      "loom": "NSWindow chrome in native/loom/host. Commands stay in the Loom document until a bridge exists."
+    },
+    {
+      "id": "pty",
+      "binding": "daemon",
+      "preload": "src/preload/api/terminal/pty-bridge-session-control.ts",
+      "channels": ["pty:spawn", "pty:write", "pty:resize", "pty:signal"],
+      "loom": "terminal input emits ptyInput and the host encodes pty:write. No ConPTY or xterm in this process."
+    },
+    {
+      "id": "worktrees",
+      "binding": "daemon",
+      "preload": "src/preload/api/workspaces/worktrees-bridge.ts",
+      "channels": ["worktrees:listDetected", "worktrees:create", "worktrees:sleep"],
+      "loom": "The shell lists the snapshot. Create emits createWorktree for worktrees:create."
+    },
+    {
+      "id": "git",
+      "binding": "daemon",
+      "preload": "src/preload/api/source-control/git-bridge.ts",
+      "channels": ["git:status", "git:history"],
+      "loom": "Diff rows come from the snapshot. The host does not run git."
+    },
+    {
+      "id": "fs",
+      "binding": "daemon",
+      "preload": "src/preload/api/filesystem/fs-bridge.ts",
+      "channels": ["fs:readFile", "fs:readDir", "fs:readFileChunk"],
+      "loom": "File names in the diff list are snapshot data, not a live directory listing."
+    },
+    {
+      "id": "native-chat",
+      "binding": "daemon",
+      "preload": "src/preload/api/native-chat/native-chat-bridge.ts",
+      "channels": ["nativeChat:readSession"],
+      "loom": "Send emits send. The host appends the user row locally and forwards nativeChat:send, which main does not expose yet."
+    },
+    {
+      "id": "agent-status",
+      "binding": "shared",
+      "preload": "src/preload/api/agent-status/agent-status-bridge.ts",
+      "channels": ["agentStatus:getSnapshot", "agentStatus:set"],
+      "loom": "Rows use live, unverifiable, and exited. The execution host still owns the store."
+    },
+    {
+      "id": "keybindings",
+      "binding": "shared",
+      "preload": "src/preload/api/preferences/keybindings-bridge.ts",
+      "channels": ["keybindings:get", "keybindings:set"],
+      "loom": "Darwin defaults for the shell actions are copied in KeybindingTable. Overrides are not loaded."
+    },
+    {
+      "id": "settings",
+      "binding": "electron",
+      "preload": "src/preload/api/preferences/settings-bridge.ts",
+      "channels": ["settings:get", "settings:set"],
+      "loom": "Theme and material change the native window only. They are not written back to the profile store."
+    },
+    {
+      "id": "notifications",
+      "binding": "electron",
+      "preload": "src/preload/api/notifications/notifications-bridge.ts",
+      "channels": ["notifications:show"],
+      "loom": "No NSUserNotification path yet."
+    },
+    {
+      "id": "ssh",
+      "binding": "daemon",
+      "preload": "src/preload/api/ssh/ssh-bridge.ts",
+      "channels": ["ssh:connect"],
+      "loom": "Frames can carry an execution host id. This host does not open SSH."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+test "selecting a worktree updates the slot and emits" {
+    expect(state("activeWorktreeId") == "wt-loom")
+    expect(element("wt-wt-loom").visible)
+    tap("wt-wt-main")
+    expect(state("activeWorktreeId") == "wt-main")
+    expectEvent("selectWorktree", args: ["wt-main"])
+}
+
+test "send stays disabled until the draft has text" {
+    expect(element("send").disabled)
+    type("composer", "Hello")
+    tap("send")
+    expectEvent("send", args: ["Hello"])
+    expect(state("draft") == "")
+}
+
+test "sidebar toggle hides the worktree list" {
+    expect(element("worktree-list").visible)
+    tap("toggle-sidebar")
+    expect(!element("worktree-list").exists)
+    expectEvent("sidebarOpen", args: [false])
+}
+
+test "settings open and escape closes them" {
+    tap("open-settings")
+    expect(element("settings-sheet").visible)
+    expect(element("theme-toggle").visible)
+    key("escape")
+    expect(!element("settings-sheet").exists)
+    expectEvent("settingsOpen", args: [false])
+}
+
+test "diff file selection" {
+    tap("diff-file-report")
+    expect(state("activeDiffId") == "file-report")
+    expectEvent("selectDiff", args: ["file-report"])
+}
+
+test "terminal input emits a pty write" {
+    type("terminal-input", "pwd")
+    tap("terminal-send")
+    expectEvent("ptyInput", args: ["pwd"])
+    expect(state("terminalDraft") == "")
+}
+
+test "a received message is appended" {
+    handle("received", args: [["id": "m99", "role": "assistant", "author": "Codex", "text": "Noted", "day": "Today", "quote": ""]])
+    expect(element("m-m99").visible)
+}
